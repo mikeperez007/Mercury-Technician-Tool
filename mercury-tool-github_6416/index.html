@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercury technician tool</title>
+<meta name="theme-color" content="#B3261E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DIP tool">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<style>
+:root{--bg:#EEF1EC;--card:#FFFFFF;--ink:#14201B;--mute:#5B6A62;--line:#CBD3CC;--pcb:#B3261E;--pcbink:#F3F7F4;--on:#E8A317;--onink:#2A1D00;--warn:#8A4B00;--warnbg:#FFF1D6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1713;--card:#18231D;--ink:#E8EEE9;--mute:#9AAAA1;--line:#2C3B33;--pcb:#C8372F;--pcbink:#F3F7F4;--on:#F0B43A;--onink:#2A1D00;--warn:#F0C27A;--warnbg:#3A2A10}}
+:root[data-theme="dark"]{--bg:#0F1713;--card:#18231D;--ink:#E8EEE9;--mute:#9AAAA1;--line:#2C3B33;--pcb:#C8372F;--pcbink:#F3F7F4;--on:#F0B43A;--onink:#2A1D00;--warn:#F0C27A;--warnbg:#3A2A10}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;font-weight:600;margin:0 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.board{background:var(--pcb);color:var(--pcbink);border-radius:12px;padding:14px 12px 12px;margin-bottom:12px}
+.board p{margin:0 0 10px;font-size:13px;opacity:.9}
+.bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.sw{appearance:none;border:0;background:#4A0F0B;border-radius:6px;padding:6px 0 8px;color:var(--pcbink);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;min-height:112px}
+.sw:focus-visible,.btn:focus-visible,.chip:focus-visible,.cell:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.sw .lbl{font-size:10px;opacity:.75;height:12px}
+.sw .slot{width:24px;height:56px;border-radius:4px;background:#F3F7F4;position:relative}
+.sw .knob{position:absolute;left:2px;right:2px;height:26px;border-radius:3px;background:#7C8A83;bottom:2px;transition:bottom .12s}
+.sw[aria-pressed="true"] .knob{bottom:28px;background:var(--on)}
+.sw .n{font-weight:600;font-size:13px}
+@media (prefers-reduced-motion:reduce){.sw .knob{transition:none}}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:44px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.k{font-size:13px;color:var(--mute)}
+.bin{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
+.btn,.chip{appearance:none;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;min-height:44px;padding:0 14px}
+.btn:active,.chip:active{transform:scale(.98)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:8px}
+.cell{appearance:none;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;min-height:40px;cursor:pointer}
+.cell[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink);font-weight:700}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+details{margin-top:4px}summary{cursor:pointer;font-size:14px;min-height:32px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{padding:5px 4px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+th{color:var(--mute)}
+.foot{font-size:12px;color:var(--mute);margin-top:6px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.sec{font-size:15px;font-weight:600;margin:0 0 8px}
+.wr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.wr:first-of-type{border-top:0}
+.dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--mute);flex:none}
+.wr .c{width:64px;font-weight:600}.wr .f{flex:1;min-width:0}.wr .g{color:var(--mute);font-size:12px}
+ul.t{margin:6px 0 0;padding-left:18px;font-size:14px}ul.t li{margin:4px 0}
+@keyframes fl{from{transform:translateX(0)}to{transform:translateX(152px)}}
+@keyframes fr{from{transform:translateX(0)}to{transform:translateX(-152px)}}
+@keyframes bt{from{transform:translateX(0)}to{transform:translateX(280px)}}
+@media (prefers-reduced-motion:no-preference){.pa{animation:fl 1.6s linear infinite}.pb{animation:fl 1.6s linear infinite .8s}.pr{animation:fr 1.6s linear infinite .4s}.pc{animation:bt 2.4s linear infinite}.pd{animation:bt 2.4s linear infinite 1.2s}}
+@keyframes pe{from{transform:translateX(0)}to{transform:translateX(170px)}}
+@media (prefers-reduced-motion:no-preference){.pe{animation:pe 1.8s linear infinite}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mercury technician tool</h1>
+<div class="nav"><button class="chip" id="n1" aria-pressed="true" onclick="nav('dip')">DIP switches</button><button class="chip" id="n2" aria-pressed="false" onclick="nav('wire')">Wiring</button><button class="chip" id="n3" aria-pressed="false" onclick="nav('term')">Terminals</button><button class="chip" id="n4" aria-pressed="false" onclick="nav('io')">Relays and inputs</button></div>
+<div id="pg-dip">
+<p class="sub">Set the switches below to match the board, or pick an address and baud to see what to flip.</p>
+
+<div class="board">
+<p>Tap a switch to move it. Knob up means ON, matching the ON side printed on the board.</p>
+<div class="bank" id="bank"></div>
+</div>
+
+<div class="card">
+<div class="read">
+<div><div class="k">RS-485 address</div><div class="big" id="addr">0</div><div class="bin" id="bin"></div></div>
+<div><div class="k">Baud rate</div><div class="big" id="baud" style="font-size:34px">38400</div><div class="bin" id="bnote"></div></div>
+</div>
+<div class="k" style="margin-top:10px">Switches ON: <span id="onlist" style="color:var(--ink)"></span></div>
+<div class="note" id="alert" hidden></div>
+</div>
+
+<div class="card">
+<div class="k" style="margin-bottom:6px">Set the address</div>
+<div class="row">
+<button class="btn" id="dec" aria-label="Lower address">−</button>
+<button class="btn" id="inc" aria-label="Raise address">+</button>
+<span class="k">or pick one</span>
+</div>
+<div class="grid" id="grid"></div>
+<div class="k" style="margin:14px 0 6px">Set the baud rate</div>
+<div class="row" id="bauds"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="reset">Reset to address 0, 38400</button></div>
+</div>
+
+<div class="card">
+<details>
+<summary>How the switches work</summary>
+<table>
+<tr><th>Switch</th><th>Function</th></tr>
+<tr><td>S1 to S5</td><td>Address in binary: S1 = 1, S2 = 2, S3 = 4, S4 = 8, S5 = 16. Range 0 to 31.</td></tr>
+<tr><td>S6, S7</td><td>Baud rate. Both ON = 38400.</td></tr>
+<tr><td>S8</td><td>Encryption option. Leave OFF unless your host is set up for it.</td></tr>
+</table>
+<table>
+<tr><th>S7</th><th>S6</th><th>Baud</th></tr>
+<tr><td>OFF</td><td>OFF</td><td>115200</td></tr>
+<tr><td>OFF</td><td>ON</td><td>9600</td></tr>
+<tr><td>ON</td><td>OFF</td><td>19200</td></tr>
+<tr><td>ON</td><td>ON</td><td>38400</td></tr>
+</table>
+</details>
+<details>
+<summary>Before you leave the panel</summary>
+<table>
+<tr><td>Every board on one bus needs a unique address.</td></tr>
+<tr><td>Every board and the controller port must use the same baud.</td></tr>
+<tr><td>The MR50 uses jumpers, not a DIP switch. Jumper installed means ON, same table.</td></tr>
+<tr><td>Changes are read live. No power cycle needed.</td></tr>
+<tr><td>115200 needs current firmware. Older MR52 and MR50 firmware (before 1.38.1 or 1.39.1) treats that setting as 2400.</td></tr>
+</table>
+</details>
+<p class="foot">Based on the Mercury MR52-S3 and MR50 installation sheets. If your board’s silkscreen disagrees, follow the board.</p>
+</div>
+</div>
+<div id="pg-wire" hidden>
+<p class="sub">One color code for every reader. Wiegand and OSDP share the same wires, so you can swap a reader type without re-pulling cable.</p>
+
+<div class="card">
+<div class="sec">Reader wire colors</div>
+<div class="wr"><span class="dot" style="background:#C0392B"></span><span class="c">Red</span><span class="f">+12 VDC<div class="g">Wiegand and OSDP</div></span></div>
+<div class="wr"><span class="dot" style="background:#1a1a1a"></span><span class="c">Black</span><span class="f">Ground<div class="g">Wiegand and OSDP</div></span></div>
+<div class="wr"><span class="dot" style="background:#2E8B3E"></span><span class="c">Green</span><span class="f">D0: Wiegand data, or OSDP and RS-485 TR− (B)</span></div>
+<div class="wr"><span class="dot" style="background:#F2F2F2"></span><span class="c">White</span><span class="f">D1: Wiegand data, or OSDP and RS-485 TR+ (A)</span></div>
+<div class="wr"><span class="dot" style="background:#7B4A2B"></span><span class="c">Brown</span><span class="f">LED red<div class="g">Wiegand only</div></span></div>
+<div class="wr"><span class="dot" style="background:#E67E22"></span><span class="c">Orange</span><span class="f">LED green<div class="g">Wiegand only</div></span></div>
+<div class="wr"><span class="dot" style="background:#E6C229"></span><span class="c">Yellow</span><span class="f">Beeper<div class="g">Wiegand only</div></span></div>
+<div class="wr"><span class="dot" style="background:#378ADD"></span><span class="c">Blue</span><span class="f">Hold or LED blue<div class="g">Wiegand only, if used</div></span></div>
+<div class="wr"><span class="dot" style="background:#999"></span><span class="c">Bare</span><span class="f">Drain wire<div class="g">Ground at the controller end only</div></span></div>
+<p class="foot">Colors match HID Signo pigtails. Other reader brands vary, so check the reader’s own sheet.</p>
+</div>
+
+<div class="card">
+<div class="sec">Reader to board</div>
+<div class="row" style="margin-bottom:8px"><button class="chip" id="mw" aria-pressed="false" onclick="rm('wieg')">Wiegand</button><button class="chip" id="mo" aria-pressed="true" onclick="rm('osdp')">OSDP</button></div>
+<div id="rsvg"></div>
+<ul class="t" id="rnote"></ul>
+</div>
+
+<div class="card">
+<div class="sec">RS-485 bus wiring</div>
+<div id="bsvg"></div>
+<ul class="t">
+<li>The data pair is D0 and D1. Wiegand uses them for data pulses. OSDP and RS-485 use the same two wires as TR− and TR+.</li>
+<li><b>White (D1)</b> to TR+ (A) on every device. <b>Green (D0)</b> to TR− (B) on every device. Never cross them.</li>
+<li>Daisy-chain from board to board. No stars or long stubs.</li>
+<li>Fit 120 Ω at the two physical ends of the bus and nowhere else.</li>
+<li>Connect the shield through every device and ground it at the controller end only.</li>
+<li>Cable: 24 AWG shielded twisted pair, 120 Ω, such as Belden 9841. Up to 4,000 ft.</li>
+<li>Run board power on its own 18 AWG pair, separate from the data pair.</li>
+</ul>
+<p class="foot">The white and green pair keeps the trunk matching the reader colors. If your cable’s pair uses other colors, label both ends and keep the same polarity all the way down the bus.</p>
+</div>
+
+<div class="card">
+<div class="sec">Cable and limits</div>
+<ul class="t">
+<li>Wiegand reader: 5 to 10 conductor shielded cable.</li>
+<li>OSDP reader: 4 conductor twisted pair with overall shield, such as Belden 3107A.</li>
+<li>OSDP runs over 200 ft, or noisy areas: add 120 Ω across the RS-485 ends.</li>
+<li>If an OSDP reader won’t answer, swap white and green. Older iCLASS readers had A and B reversed.</li>
+<li>Wiegand cable may not meet RS-485 twisted pair needs. Test OSDP on reused Wiegand runs.</li>
+</ul>
+<p class="foot">The reader port terminal names on your board may differ by model. Match by function (power, ground, D0/D1 or TR−/TR+) and check the board’s install sheet.</p>
+</div>
+</div>
+<div id="pg-term" hidden>
+<p class="sub">Terminal blocks on the MR52-S3, plus the MR62e. Other models are similar, so match by function.</p>
+<div class="card"><div class="sec">Reader port (each of two readers)</div>
+<table><tr><th>Terminal</th><th>Wire</th><th>Function</th></tr>
+<tr><td>VO</td><td>Red</td><td>Reader power out, 300 mA max</td></tr>
+<tr><td>GND</td><td>Black</td><td>Ground</td></tr>
+<tr><td>D0 / DAT / TR−</td><td>Green</td><td>Wiegand D0, clock/data DAT, or OSDP TR− (B)</td></tr>
+<tr><td>D1 / CLK / TR+</td><td>White</td><td>Wiegand D1, clock/data CLK, or OSDP TR+ (A)</td></tr>
+<tr><td>LED</td><td>Per reader</td><td>Reader LED control, Wiegand only</td></tr>
+<tr><td>BZR</td><td>Yellow</td><td>Buzzer control, Wiegand only</td></tr></table>
+<div class="note">Jumper J1 sets reader power. 12V gives regulated 12 VDC, but only when board VIN is above 20 VDC. PT passes VIN straight to the readers. Wrong setting can damage the reader or board.</div></div>
+<div class="card"><div class="sec">RS-485 bus and power</div>
+<table><tr><th>Terminal</th><th>Wire</th><th>Function</th></tr>
+<tr><td>TB6 TR+</td><td>White</td><td>RS-485 D1 / TR+ (A)</td></tr>
+<tr><td>TB6 TR−</td><td>Green</td><td>RS-485 D0 / TR− (B)</td></tr>
+<tr><td>TB6 GND</td><td>Bare</td><td>Drain or signal ground</td></tr>
+<tr><td>TB7 VIN</td><td>Red</td><td>12 to 24 VDC, 550 mA max (readers extra)</td></tr>
+<tr><td>TB7 GND</td><td>Black</td><td>Power ground</td></tr></table>
+<p class="foot">Board power goes on its own 18 AWG pair, never on the data pair.</p></div>
+<div class="card"><div class="sec">Cabinet tamper and power fault</div>
+<ul class="t"><li>TMP and FLT with GND (TB5). Normally closed contacts, contact closure only.</li><li>No EOL resistors on these two inputs.</li><li>If unused, jumper each input to GND so the board sees a safe state.</li></ul></div>
+<div class="card"><div class="sec">MR62e reader terminal</div>
+<table><tr><th>Terminal</th><th>Wire</th><th>Function</th></tr>
+<tr><td>TB7-1 GND</td><td>Black</td><td>Reader power ground</td></tr>
+<tr><td>TB7-2 TR−</td><td>Green</td><td>RS-485 D0 (B)</td></tr>
+<tr><td>TB7-3 TR+</td><td>White</td><td>RS-485 D1 (A)</td></tr></table>
+<ul class="t"><li>OSDP only, up to four readers on the one pair.</li><li>J3 is tamper (normally open). J4 is the 120 Ω jumper, only at the bus end. J5 selects PoE or external 12 V.</li><li>Reader power comes from a separate supply.</li></ul></div>
+</div>
+<div id="pg-io" hidden>
+<p class="sub">Dry-contact relays and monitored inputs on the MR52-S3.</p>
+<div class="card"><div class="sec">Relay wiring</div>
+<div class="row" style="margin-bottom:8px"><button class="chip" id="rlNO" aria-pressed="true" onclick="rl('NO')">Strike (NO)</button><button class="chip" id="rlNC" aria-pressed="false" onclick="rl('NC')">Maglock (NC)</button></div>
+<div id="rlsvg"></div><ul class="t" id="rlnote"></ul>
+<p class="foot">Six Form-C relays, each with C, NO and NC. NO rated 5 A at 30 VDC resistive, NC rated 3 A at 30 VDC resistive. Dry contacts, so the lock needs its own power supply. Fit a suppression diode across a DC lock, close to the lock.</p></div>
+<div class="card"><div class="sec">Input wiring</div>
+<div class="row" style="margin-bottom:8px"><button class="chip" id="i0" aria-pressed="true" onclick="im('uNO')">Unsup. NO</button><button class="chip" id="i1" aria-pressed="false" onclick="im('uNC')">Unsup. NC</button><button class="chip" id="i2" aria-pressed="false" onclick="im('sNO')">Supervised NO</button><button class="chip" id="i3" aria-pressed="false" onclick="im('sNC')">Supervised NC</button></div>
+<div id="insvg"></div><ul class="t" id="innote"></ul></div>
+<div class="card"><div class="sec">Resistor packs</div>
+<table><tr><th>Pack</th><th>Reads</th></tr><tr><td>1k + 1k (standard)</td><td>1k contact closed, 2k contact open</td></tr><tr><td>Cut wire</td><td>Infinite</td></tr><tr><td>Shorted wire</td><td>Near 0</td></tr></table>
+<ul class="t"><li>Use 1k, 1%, ¼ watt resistors. UL circuits need 1k 1% listed EOL resistors.</li><li>Mount the pack at the sensor, not at the panel.</li><li>The host software offers other EOL tables such as 1k/2k, 2.2k/2.2k and 4.7k/4.7k. The pack you install must match the table selected for that input, or it shows trouble.</li><li>One twisted pair per input, 30 Ω max.</li></ul></div>
+</div>
+</main>
+<script>
+var sw=[0,0,0,0,0,1,1,0];
+var BAUDS=[[1,0,115200],[0,1,9600],[1,1,19200]];
+var bankEl=document.getElementById('bank'),gridEl=document.getElementById('grid'),baudsEl=document.getElementById('bauds');
+function baudOf(){var s6=sw[5],s7=sw[6];if(s7&&s6)return 38400;if(s7&&!s6)return 19200;if(!s7&&s6)return 9600;return 115200}
+function addrOf(){var a=0;for(var i=0;i<5;i++)a+=sw[i]<<i;return a}
+function setAddr(a){a=Math.max(0,Math.min(31,a));for(var i=0;i<5;i++)sw[i]=(a>>i)&1;draw()}
+function setBaud(b){var m={38400:[1,1],19200:[0,1],9600:[1,0],115200:[0,0]}[b];sw[5]=m[0];sw[6]=m[1];draw()}
+function build(){
+for(var i=0;i<8;i++){var b=document.createElement('button');b.className='sw';b.type='button';b.setAttribute('data-i',i);b.setAttribute('aria-label','Switch S'+(i+1));
+b.innerHTML='<span class="lbl">ON</span><span class="slot"><span class="knob"></span></span><span class="lbl">OFF</span><span class="n">S'+(i+1)+'</span>';
+b.addEventListener('click',function(e){var j=+e.currentTarget.getAttribute('data-i');sw[j]=sw[j]?0:1;draw()});bankEl.appendChild(b)}
+for(var a=0;a<32;a++){var c=document.createElement('button');c.className='cell';c.type='button';c.textContent=a;c.setAttribute('data-a',a);c.addEventListener('click',function(e){setAddr(+e.currentTarget.getAttribute('data-a'))});gridEl.appendChild(c)}
+[[38400,'38400'],[19200,'19200'],[9600,'9600'],[115200,'115200']].forEach(function(x){var c=document.createElement('button');c.className='chip';c.type='button';c.textContent=x[1];c.setAttribute('data-b',x[0]);c.addEventListener('click',function(e){setBaud(+e.currentTarget.getAttribute('data-b'))});baudsEl.appendChild(c)})}
+function draw(){
+var a=addrOf(),b=baudOf(),on=[];
+var btns=bankEl.children;for(var i=0;i<8;i++){btns[i].setAttribute('aria-pressed',sw[i]?'true':'false');if(sw[i])on.push('S'+(i+1))}
+for(var j=0;j<32;j++)gridEl.children[j].setAttribute('aria-pressed',j===a?'true':'false');
+for(var k=0;k<baudsEl.children.length;k++)baudsEl.children[k].setAttribute('aria-pressed',+baudsEl.children[k].getAttribute('data-b')===b?'true':'false');
+document.getElementById('addr').textContent=a;
+document.getElementById('bin').textContent='binary '+('00000'+a.toString(2)).slice(-5);
+document.getElementById('baud').textContent=b;
+document.getElementById('bnote').textContent=b===38400?'factory standard':'non-standard';
+document.getElementById('onlist').textContent=on.length?on.join(', '):'none';
+var msgs=[];
+if(b!==38400)msgs.push('Baud is '+b+'. Your controller port must be set to the same rate.');
+if(b===115200)msgs.push('115200 needs current board firmware.');
+if(sw[7])msgs.push('S8 is ON. Only use this if your host is configured for it.');
+var al=document.getElementById('alert');al.hidden=!msgs.length;al.innerHTML=msgs.join('<br>');
+document.getElementById('dec').disabled=false;
+}
+document.getElementById('dec').addEventListener('click',function(){setAddr(addrOf()-1)});
+document.getElementById('inc').addEventListener('click',function(){setAddr(addrOf()+1)});
+document.getElementById('reset').addEventListener('click',function(){sw=[0,0,0,0,0,1,1,0];draw()});
+var rmode='osdp';
+function nav(p){var ps=['dip','wire','term','io'];for(var i=0;i<4;i++){document.getElementById('pg-'+ps[i]).hidden=ps[i]!==p;document.getElementById('n'+(i+1)).setAttribute('aria-pressed',ps[i]===p?'true':'false')}}
+var rlm='NO',imd='uNO';
+function rl(m){rlm=m;document.getElementById('rlNO').setAttribute('aria-pressed',m==='NO'?'true':'false');document.getElementById('rlNC').setAttribute('aria-pressed',m==='NC'?'true':'false');relay()}
+function im(m){imd=m;['uNO','uNC','sNO','sNC'].forEach(function(k,i){document.getElementById('i'+i).setAttribute('aria-pressed',k===m?'true':'false')});inp()}
+function ln(a,b,c,d,col,w){return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+(w||2.5)+'" stroke-linecap="round"/>'}
+function tx(x,y,t,a){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'start')+'" font-size="12" fill="var(--ink)">'+t+'</text>'}
+function relay(){
+var no=rlm==='NO',s='<svg width="100%" viewBox="0 0 380 180" role="img"><title>Relay wiring</title><desc>Lock power supply through the relay common and the selected contact to the lock.</desc>';
+s+='<rect x="110" y="6" width="240" height="26" rx="6" fill="var(--card)" stroke="var(--line)"/>'+tx(230,23,'Lock power supply','middle')+tx(122,23,'+')+tx(336,23,'−');
+s+='<rect x="8" y="44" width="88" height="116" rx="8" fill="var(--card)" stroke="var(--line)"/>'+tx(52,60,'Relay','middle')+tx(40,76,'C')+tx(40,112,'NO')+tx(40,148,'NC');
+var yy=[72,108,144];yy.forEach(function(y){s+='<circle cx="96" cy="'+y+'" r="3.5" fill="var(--ink)"/>'});
+s+=ln(96,72,130,72,'#C0392B')+ln(130,72,130,32,'#C0392B');
+var ay=no?108:144;
+if(no){s+=ln(96,108,280,108,'#378ADD')}else{s+=ln(96,144,260,144,'#378ADD')+ln(260,144,260,108,'#378ADD')+ln(260,108,280,108,'#378ADD')}
+s+=ln(330,32,330,80,'#1a1a1a')+ln(330,80,330,80,'#1a1a1a');
+s+='<rect x="280" y="80" width="92" height="56" rx="8" fill="var(--card)" stroke="var(--line)"/>'+tx(326,104,'Lock','middle')+tx(290,126,'+')+tx(352,126,'−');
+s+=ln(352,32,352,80,'#1a1a1a');
+s+='<circle class="pe" cx="96" cy="'+ay+'" r="3.5" fill="var(--on)" stroke="#14201B"/></svg>';
+document.getElementById('rlsvg').innerHTML=s;
+document.getElementById('rlnote').innerHTML=no?'<li>Use C and NO. Power reaches the lock only when the relay fires.</li><li>This is fail secure, like an electric strike. Lock stays locked with no power.</li><li>The NC terminal stays unused.</li>':'<li>Use C and NC. Power reaches the lock until the relay fires, then drops.</li><li>This is fail safe, like a maglock. Door unlocks when power is lost.</li><li>The NO terminal stays unused. Check local code for egress.</li>'}
+function inp(){
+var sup=imd.charAt(0)==='s',no=imd.slice(1)==='NO';
+var s='<svg width="100%" viewBox="0 0 380 140" role="img"><title>Input wiring</title><desc>Input terminal to sensor contact and back to ground.</desc>';
+s+='<rect x="8" y="10" width="80" height="110" rx="8" fill="var(--card)" stroke="var(--line)"/>'+tx(48,28,'Input','middle')+tx(16,44,'IN')+tx(16,104,'GND');
+s+='<circle cx="88" cy="40" r="3.5" fill="var(--ink)"/><circle cx="88" cy="100" r="3.5" fill="var(--ink)"/>';
+s+='<rect x="128" y="10" width="244" height="110" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>'+tx(136,114,'At the sensor');
+var T='#378ADD',R='#999';
+if(sup){s+=ln(88,40,140,40,T)+'<rect x="140" y="32" width="32" height="16" rx="2" fill="var(--card)" stroke="var(--ink)"/>'+tx(156,26,'1k','middle')+ln(172,40,200,40,T)}else{s+=ln(88,40,200,40,T)}
+s+='<circle cx="200" cy="40" r="3.5" fill="var(--ink)"/><circle cx="280" cy="40" r="3.5" fill="var(--ink)"/>';
+if(no){s+=ln(200,40,272,22,'var(--ink)',2)}else{s+=ln(200,40,280,40,'var(--ink)',2)}
+s+=tx(240,58,no?'NO contact':'NC contact','middle');
+if(sup){s+=ln(200,40,200,76,T)+ln(200,76,214,76,T)+'<rect x="214" y="68" width="32" height="16" rx="2" fill="var(--card)" stroke="var(--ink)"/>'+tx(230,100,'1k','middle')+ln(246,76,280,76,T)+ln(280,76,280,40,T)}
+s+=ln(280,40,340,40,T)+ln(340,40,340,100,R)+ln(340,100,88,100,R)+'</svg>';
+document.getElementById('insvg').innerHTML=s;
+var n;
+if(!sup)n=no?'<li>Contact is open when normal and closes on alarm.</li><li>Reports open or closed only. A cut wire looks normal.</li>':'<li>Contact is closed when normal and opens on alarm.</li><li>Reports open or closed only. A cut wire looks like an alarm.</li>';
+else n='<li>One 1k in series with the wire, one 1k across the contact. Both at the sensor.</li><li>'+(no?'Normal (open) reads 2k. Alarm (closed) reads 1k.':'Normal (closed) reads 1k. Alarm (open) reads 2k.')+'</li><li>Cut wire reads infinite and a short reads near 0, so both show as trouble.</li>'+(no?'':'<li>Resistor layout for NC is not confirmed from text sources. Compare with the supervised NC drawing in your board\'s install sheet.</li>');
+document.getElementById('innote').innerHTML=n}
+function rm(m){rmode=m;document.getElementById('mw').setAttribute('aria-pressed',m==='wieg'?'true':'false');document.getElementById('mo').setAttribute('aria-pressed',m==='osdp'?'true':'false');rdr()}
+var WR='#14201B';
+function wire(x1,x2,y,col){return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" stroke="'+WR+'" stroke-width="7" stroke-linecap="round"/><line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" stroke="'+col+'" stroke-width="4.5" stroke-linecap="round"/>'}
+function rdr(){
+var W=rmode==='osdp'?[['Red','#C0392B','+12 VDC'],['Black','#1a1a1a','Ground'],['White','#F2F2F2','D1 / TR+ (A)'],['Green','#2E8B3E','D0 / TR− (B)']]:[['Red','#C0392B','+12 VDC'],['Black','#1a1a1a','Ground'],['Green','#2E8B3E','D0'],['White','#F2F2F2','D1'],['Brown','#7B4A2B','LED red'],['Orange','#E67E22','LED green'],['Yellow','#E6C229','Beeper']];
+var n=W.length,h=n*36+60,s='<svg width="100%" viewBox="0 0 380 '+h+'" role="img"><title>Reader wiring</title><desc>Wire colors from the reader to the board reader port.</desc>';
+s+='<rect x="8" y="8" width="96" height="'+(h-16)+'" rx="8" fill="var(--card)" stroke="var(--line)"/><rect x="276" y="8" width="96" height="'+(h-16)+'" rx="8" fill="var(--card)" stroke="var(--line)"/>';
+s+='<text x="56" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">'+(rmode==='osdp'?'OSDP reader':'Wiegand reader')+'</text><text x="324" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Reader port</text>';
+for(var i=0;i<n;i++){var y=64+i*36,c=W[i];
+s+=wire(104,276,y,c[1]);
+s+='<text x="14" y="'+(y+4)+'" font-size="13" fill="var(--ink)">'+c[0]+'</text><text x="366" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="var(--ink)">'+c[2]+'</text>';
+if(c[0]==='Green'||c[0]==='White'){var cl=rmode==='osdp'?(c[0]==='White'?'pa':'pr'):(c[0]==='Green'?'pa':'pb');s+='<circle class="'+cl+'" cx="104" cy="'+y+'" r="3.5" fill="var(--on)" stroke="#14201B" stroke-width="1"/>'}}
+var html=s+'</svg>';document.getElementById('rsvg').innerHTML=html;
+document.getElementById('rnote').innerHTML=rmode==='osdp'?'<li>Only four wires: power, ground, and the D0 and D1 data pair.</li><li>Tape off and fold back brown, orange, yellow and blue. LED and beeper are controlled over OSDP.</li><li>Set the reader to OSDP and give it a unique address. The MR62e takes up to four readers on one pair.</li>':'<li>Seven wires carry power, data and feedback. D0 and D1 are not a twisted pair like OSDP, but keep them in the shielded cable.</li><li>Brown, orange and yellow only work when the controller drives LED and beeper.</li><li>Fold back unused blue and tamper leads.</li>'}
+function bus(){
+var s='<svg width="100%" viewBox="0 0 380 220" role="img"><title>RS-485 trunk wiring</title><desc>Controller, board and last board on a daisy chain with 120 ohm ends.</desc>';
+var names=['Controller','Board','Last board'],cs=[58,190,322];
+for(var i=0;i<3;i++){s+='<rect x="'+(cs[i]-48)+'" y="10" width="96" height="54" rx="8" fill="var(--card)" stroke="var(--line)"/><text x="'+cs[i]+'" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">'+names[i]+'</text>'}
+s+=wire(30,350,100,'#F2F2F2')+wire(30,350,128,'#2E8B3E')+wire(44,336,156,'#999999');
+for(i=0;i<3;i++){var c=cs[i];s+=wire(c-14,c-14,64,'#F2F2F2').replace(/y1="64"/g,'y1="64"').replace(new RegExp('y2="64"','g'),'y2="100"');s+=wire(c,c,64,'#2E8B3E').replace(new RegExp('y2="64"','g'),'y2="128"');s+=wire(c+14,c+14,64,'#999999').replace(new RegExp('y2="64"','g'),'y2="156"')}
+for(var e=0;e<2;e++){var x=e?350:30;s+='<line x1="'+x+'" x2="'+x+'" y1="100" y2="128" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(x-6)+'" y="106" width="12" height="16" rx="2" fill="var(--card)" stroke="var(--ink)"/><text x="'+x+'" y="186" text-anchor="middle" font-size="12" fill="var(--ink)">120 Ω</text>'}
+s+='<text x="190" y="190" text-anchor="middle" font-size="12" fill="var(--mute)">white D1/TR+ · green D0/TR− · bare shield</text>';
+s+='<circle class="pc" cx="30" cy="100" r="3.5" fill="var(--on)" stroke="#14201B"/><circle class="pd" cx="30" cy="128" r="3.5" fill="var(--on)" stroke="#14201B"/>';
+return s+'</svg>'}
+document.getElementById('bsvg').innerHTML=bus();rdr();relay();inp();
+build();draw();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
